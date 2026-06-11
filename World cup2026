@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mundial 2026 – Equipos y Jugadores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #111827;
+      --accent: #22c55e;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1d4ed8 0, #050816 45%, #000 100%);
+      color: var(--text);
+    }
+    header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(5, 8, 22, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      justify-content: space-between;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+    }
+    header span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    select, input {
+      padding: 0.4rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    select:focus, input:focus {
+      outline: 1px solid var(--accent);
+    }
+    main {
+      padding: 1.5rem 2rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 1rem;
+      padding: 1rem;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .team-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .confed {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .group {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .players-preview {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .badge-host {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal {
+      background: #020617;
+      border-radius: 1.2rem;
+      max-width: 640px;
+      width: 100%;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .players-list {
+      max-height: 320px;
+      overflow-y: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      background: #020617;
+    }
+    .player-item {
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .player-item:last-child {
+      border-bottom: none;
+    }
+    .player-pos {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .empty-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 1rem 0.5rem;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 1rem 2rem 2rem;
+    }
+    @media (max-width: 640px) {
+      header {
+        padding: 1rem 1.2rem;
+      }
+      main {
+        padding: 1rem 1.2rem 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Mundial 2026</h1>
+      <span>Estados Unidos · México · Canadá · 48 selecciones</span>
+    </div>
+    <div class="filters">
+      <select id="confedFilter">
+        <option value="">Todas las confederaciones</option>
+        <option value="AFC">AFC (Asia)</option>
+        <option value="CAF">CAF (África)</option>
+        <option value="CONCACAF">CONCACAF</option>
+        <option value="CONMEBOL">CONMEBOL</option>
+        <option value="OFC">OFC</option>
+        <option value="UEFA">UEFA</option>
+      </select>
+      <select id="groupFilter">
+        <option value="">Todos los grupos</option>
+        <option value="A">Grupo A</option>
+        <option value="B">Grupo B</option>
+        <option value="C">Grupo C</option>
+        <option value="D">Grupo D</option>
+        <option value="E">Grupo E</option>
+        <option value="F">Grupo F</option>
+        <option value="G">Grupo G</option>
+        <option value="H">Grupo H</option>
+        <option value="I">Grupo I</option>
+        <option value="J">Grupo J</option>
+        <option value="K">Grupo K</option>
+        <option value="L">Grupo L</option>
+      </select>
+      <input id="searchInput" type="text" placeholder="Buscar país..." />
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="teamsGrid"></section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="players-list" id="playersList"></div>
+    </div>
+  </div>
+
+  <footer>
+    Datos de equipos basados en la lista oficial de 48 selecciones del Mundial 2026.  
+    Plantillas de jugadores: añade tus datos o conecta una API.
+  </footer>
+
+  <script>
+    // Lista de equipos y grupos (según el formato de 12 grupos del Mundial 2026)
+    const teams = [
+      // Grupo A
+      { name: "México", confed: "CONCACAF", group: "A", host: true },
+      { name: "Sudáfrica", confed: "CAF", group: "A" },
+      { name: "Corea del Sur", confed: "AFC", group: "A" },
+      { name: "Chequia", confed: "UEFA", group: "A" },
+
+      // Grupo B
+      { name: "Canadá", confed: "CONCACAF", group: "B", host: true },
+      { name: "Bosnia y Herzegovina", confed: "UEFA", group: "B" },
+      { name: "Catar", confed: "AFC", group: "B" },
+      { name: "Suiza", confed: "UEFA", group: "B" },
+
+      // Grupo C
+      { name: "Brasil", confed: "CONMEBOL", group: "C" },
+      { name: "Marruecos", confed: "CAF", group: "C" },
+      { name: "Haití", confed: "CONCACAF", group: "C" },
+      { name: "Escocia", confed: "UEFA", group: "C" },
+
+      // Grupo D
+      { name: "Estados Unidos", confed: "CONCACAF", group: "D", host: true },
+      { name: "Paraguay", confed: "CONMEBOL", group: "D" },
+      { name: "Türkiye", confed: "UEFA", group: "D" },
+      { name: "Australia", confed: "AFC", group: "D" },
+
+      // Grupo E
+      { name: "Alemania", confed: "UEFA", group: "E" },
+      { name: "Curazao", confed: "CONCACAF", group: "E" },
+      { name: "Costa de Marfil", confed: "CAF", group: "E" },
+      { name: "Ecuador", confed: "CONMEBOL", group: "E" },
+
+      // Grupo F
+      { name: "Países Bajos", confed: "UEFA", group: "F" },
+      { name: "Japón", confed: "AFC", group: "F" },
+      { name: "Suecia", confed: "UEFA", group: "F" },
+      { name: "Túnez", confed: "CAF", group: "F" },
+
+      // Grupo G
+      { name: "Bélgica", confed: "UEFA", group: "G" },
+      { name: "Egipto", confed: "CAF", group: "G" },
+      { name: "Irán", confed: "AFC", group: "G" },
+      { name: "Nueva Zelanda", confed: "OFC", group: "G" },
+
+      // Grupo H
+      { name: "España", confed: "UEFA", group: "H" },
+      { name: "Cabo Verde", confed: "CAF", group: "H" },
+      { name: "Arabia Saudita", confed: "AFC", group: "H" },
+      { name: "Uruguay", confed: "CONMEBOL", group: "H" },
+
+      // Grupo I
+      { name: "Francia", confed: "UEFA", group: "I" },
+      { name: "Senegal", confed: "CAF", group: "I" },
+      { name: "Irak", confed: "AFC", group: "I" },
+      { name: "Noruega", confed: "UEFA", group: "I" },
+
+      // Grupo J
+      { name: "Argentina", confed: "CONMEBOL", group: "J" },
+      { name: "Argelia", confed: "CAF", group: "J" },
+      { name: "Austria", confed: "UEFA", group: "J" },
+      { name: "Jordania", confed: "AFC", group: "J" },
+
+      // Grupo K
+      { name: "Portugal", confed: "UEFA", group: "K" },
+      { name: "Congo DR", confed: "CAF", group: "K" },
+      { name: "Uzbekistán", confed: "AFC", group: "K" },
+      { name: "Colombia", confed: "CONMEBOL", group: "K" },
+
+      // Grupo L
+      { name: "Inglaterra", confed: "UEFA", group: "L" },
+      { name: "Croacia", confed: "UEFA", group: "L" },
+      { name: "Ghana", confed: "CAF", group: "L" },
+      { name: "Panamá", confed: "CONCACAF", group: "L" }
+    ];
+
+    // Aquí puedes definir jugadores por selección si quieres.
+    // Ejemplo de estructura:
+    const squads = {
+      "Argentina": [
+        { name: "Lionel Messi", pos: "Delantero" },
+        { name: "Emiliano Martínez", pos: "Portero" }
+        // Añade más...
+      ],
+      "España": [
+        { name: "Pedri", pos: "Centrocampista" },
+        { name: "Rodri", pos: "Centrocampista" }
+      ]
+      // etc. Rellena según tus datos o desde una API.
+    };
+
+    const grid = document.getElementById("teamsGrid");
+    const confedFilter = document.getElementById("confedFilter");
+    const groupFilter = document.getElementById("groupFilter");
+    const searchInput = document.getElementById("searchInput");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const playersList = document.getElementById("playersList");
+    const modalClose = document.getElementById("modalClose");
+
+    function renderTeams() {
+      const confed = confedFilter.value;
+      const group = groupFilter.value;
+      const search = searchInput.value.trim().toLowerCase();
+
+      grid.innerHTML = "";
+
+      teams
+        .filter(t => !confed || t.confed === confed)
+        .filter(t => !group || t.group === group)
+        .filter(t => !search || t.name.toLowerCase().includes(search))
+        .forEach(team => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.dataset.team = team.name;
+
+          const header = document.createElement("div");
+          header.className = "card-header";
+
+          const title = document.createElement("div");
+          title.className = "team-name";
+          title.textContent = team.name;
+
+          const conf = document.createElement("span");
+          conf.className = "confed";
+          conf.textContent = team.confed;
+
+          header.appendChild(title);
+          header.appendChild(conf);
+
+          const groupEl = document.createElement("div");
+          groupEl.className = "group";
+          groupEl.textContent = `Grupo ${team.group}`;
+
+          const preview = document.createElement("div");
+          preview.className = "players-preview";
+
+          const squad = squads[team.name];
+          if (squad && squad.length) {
+            const names = squad.slice(0, 3).map(p => p.name).join(", ");
+            preview.textContent = `Algunos jugadores: ${names}…`;
+          } else {
+            preview.textContent = "Plantilla pendiente de cargar.";
+          }
+
+          if (team.host) {
+            const hostBadge = document.createElement("div");
+            hostBadge.className = "badge-host";
+            hostBadge.textContent = "País anfitrión";
+            card.appendChild(hostBadge);
+          }
+
+          card.appendChild(header);
+          card.appendChild(groupEl);
+          card.appendChild(preview);
+
+          card.addEventListener("click", () => openModal(team));
+
+          grid.appendChild(card);
+        });
+
+      if (!grid.children.length) {
+        grid.innerHTML = "<p>No se encontraron selecciones con esos filtros.</p>";
+      }
+    }
+
+    function openModal(team) {
+      modalTitle.textContent = team.name;
+      modalMeta.textContent = `Confederación: ${team.confed} · Grupo ${team.group}${team.host ? " · País anfitrión" : ""}`;
+
+      const squad = squads[team.name];
+      playersList.innerHTML = "";
+
+      if (squad && squad.length) {
+        squad.forEach(player => {
+          const item = document.createElement("div");
+          item.className = "player-item";
+          const name = document.createElement("span");
+          name.textContent = player.name;
+          const pos = document.createElement("span");
+          pos.className = "player-pos";
+          pos.textContent = player.pos;
+          item.appendChild(name);
+          item.appendChild(pos);
+          playersList.appendChild(item);
+        });
+      } else {
+        playersList.innerHTML = `
+          <div class="empty-msg">
+            No hay jugadores cargados todavía para esta selección.<br/>
+            Puedes añadirlos en el objeto <code>squads</code> del script.
+          </div>
+        `;
+      }
+
+      modalBackdrop.style.display = "flex";
+    }
+
+    function closeModal() {
+      modalBackdrop.style.display = "none";
+    }
+
+    confedFilter.addEventListener("change", renderTeams);
+    groupFilter.addEventListener("change", renderTeams);
+    searchInput.addEventListener("input", renderTeams);
+    modalClose.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    renderTeams();
+  </script>
+</body>
+</html>
